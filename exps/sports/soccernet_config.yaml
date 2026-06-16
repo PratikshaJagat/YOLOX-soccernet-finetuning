@@ -1,0 +1,52 @@
+# soccernet_config.yaml
+# Configuration for finetuning YOLOX-L on SoccerNet-GSR
+# Used by sports_exp.py
+
+# ── Dataset ────────────────────────────────────────────────────────────────
+dataset:    soccernet
+
+data_dir:   "/mnt/data/data/sn/SoccerNetGS/gamestate-2024"
+train_ann:  "/mnt/data/Dataset_Json_coco_format/SoccerNet/sn_train_coco.json"
+val_ann:    "/mnt/data/Dataset_Json_coco_format/SoccerNet/sn_valid_coco.json"
+test_ann:   "/mnt/data/Dataset_Json_coco_format/SoccerNet/sn_test_coco.json"
+num_classes: 2             # player (cat 1) + ball (cat 2)
+
+# ── Model ──────────────────────────────────────────────────────────────────
+depth:      1.0            # YOLOX-L
+width:      1.0            # YOLOX-L
+
+# ── Input ──────────────────────────────────────────────────────────────────
+input_size:     [864, 1536]  # full broadcast resolution, tested OK at batch 2
+test_size:      [864, 1536]
+random_size:    [18, 26]      # multiscale in units of 32px (864/32 ≈ 27)
+
+# ── Training ───────────────────────────────────────────────────────────────
+max_epoch:          25        
+warmup_epochs:      3
+no_aug_epochs:      3         # last N epochs: disable mosaic/mixup
+
+batch_size:         2         # must match -b flag in train command
+data_num_workers:   2
+
+basic_lr_per_img:   0.00001   # finetuning LR; effective = 0.00001 * 2 = 0.00002
+min_lr_ratio:       0.05
+
+# ── Augmentation ───────────────────────────────────────────────────────────
+# Slightly stronger than MOT20 — SoccerNet has more viewpoint variety
+mosaic_prob:    1.0
+mixup_prob:     0.5
+hsv_prob:       1.0
+flip_prob:      0.5
+degrees:        10.0          # more rotation than MOT20 — camera angles vary more
+translate:      0.1
+mosaic_scale:   [0.5, 1.5]
+mixup_scale:    [0.5, 1.5]
+shear:          2.0
+enable_mixup:   true
+
+# ── Eval ───────────────────────────────────────────────────────────────────
+eval_interval:  2
+
+# ── Thresholds ─────────────────────────────────────────────────────────────
+test_conf:      0.01          # low threshold = catch more detections at eval
+nmsthre:        0.65          # NMS IoU threshold

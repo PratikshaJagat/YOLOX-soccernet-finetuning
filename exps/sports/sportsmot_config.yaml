@@ -1,0 +1,56 @@
+# sportsmot_config.yaml
+# Configuration for finetuning YOLOX-L on SportsMOT
+# Used by sports_exp.py
+
+# ── Dataset ────────────────────────────────────────────────────────────────
+dataset:    sportsmot
+
+data_dir:  "/mnt/data/data/sportsmot_publish/dataset"
+train_ann:  "/mnt/data/Dataset_Json_coco_format/sportsmot/sportsmot_train.json"
+val_ann: "/mnt/data/Dataset_Json_coco_format/sportsmot/sportsmot_val.json"
+test_ann:   "/mnt/data/Dataset_Json_coco_format/sportsmot/sportsmot_test.json"
+
+
+num_classes: 1             # SportsMOT: player only — no ball annotations exist
+
+# ── Weights ────────────────────────────────────────────────────────────────
+pretrained: "/home/sap/Documents/Projects/SportsVid/trak/data/model/checkpoint/yolox_l.pth"
+
+# ── Model ──────────────────────────────────────────────────────────────────
+depth:      1.0            # YOLOX-L
+width:      1.0            # YOLOX-L
+
+# ── Input ──────────────────────────────────────────────────────────────────
+input_size:     [864, 1536]
+test_size:      [864, 1536]
+random_size:    [18, 24]
+
+# ── Training ───────────────────────────────────────────────────────────────
+max_epoch:          25
+warmup_epochs:      3         # increased — more iters/epoch at batch size 2
+no_aug_epochs:      3         # last N epochs: disable mosaic/mixup
+
+batch_size:         2         # must match -b flag in train command
+data_num_workers:   2
+
+basic_lr_per_img:   0.00001   # finetuning LR; effective = 0.00001 * 2 = 0.00002
+min_lr_ratio:       0.05      # final LR = basic_lr * batch * min_lr_ratio
+
+# ── Augmentation ───────────────────────────────────────────────────────────
+mosaic_prob:    1.0
+mixup_prob:     0.5
+hsv_prob:       1.0
+flip_prob:      0.5
+degrees:        5.0           # mild — SportsMOT is mostly static camera
+translate:      0.1
+mosaic_scale:   [0.5, 1.5]
+mixup_scale:    [0.5, 1.5]
+shear:          2.0
+enable_mixup:   true
+
+# ── Eval ───────────────────────────────────────────────────────────────────
+eval_interval:  2             # run validation every N epochs
+
+# ── Thresholds ─────────────────────────────────────────────────────────────
+test_conf:      0.01          # low threshold = catch more detections at eval
+nmsthre:        0.65          # NMS IoU threshold

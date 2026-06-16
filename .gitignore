@@ -226,3 +226,8 @@ events.out.tfevents*
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+# model weigths
+*.pth
+*.onnx
+*.engine
